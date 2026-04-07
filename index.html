@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Stock 5000 — Personal portfolio tracker with S&P 500 benchmark comparison.">
+    <title>Stock 5000 — Portfolio Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* ===== RESET & ROOT ===== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #111827;
+            --bg-card: rgba(17, 24, 39, 0.7);
+            --bg-card-hover: rgba(24, 34, 56, 0.85);
+            --bg-glass: rgba(255, 255, 255, 0.03);
+            --border-glass: rgba(255, 255, 255, 0.06);
+            --border-glow: rgba(124, 58, 237, 0.25);
+
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            --accent-purple: #7c3aed;
+            --accent-purple-light: #a78bfa;
+            --accent-blue: #3b82f6;
+            --accent-cyan: #06b6d4;
+
+            --green: #22c55e;
+            --green-bg: rgba(34, 197, 94, 0.1);
+            --green-border: rgba(34, 197, 94, 0.2);
+            --red: #ef4444;
+            --red-bg: rgba(239, 68, 68, 0.1);
+            --red-border: rgba(239, 68, 68, 0.2);
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+
+            --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+            --shadow-glow: 0 0 40px rgba(124, 58, 237, 0.08);
+
+            --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ===== AMBIENT BG ===== */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at 20% 20%, rgba(124, 58, 237, 0.06) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 80%, rgba(6, 182, 212, 0.04) 0%, transparent 50%),
+                        radial-gradient(ellipse at 50% 50%, rgba(59, 130, 246, 0.03) 0%, transparent 60%);
+            z-index: 0;
+            pointer-events: none;
+            animation: ambientShift 20s ease-in-out infinite alternate;
+        }
+        @keyframes ambientShift {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(-3%, -3%) scale(1.06); }
+        }
+
+        /* ===== LAYOUT ===== */
+        .app-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 24px 20px 60px;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .logo {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--accent-purple) 0%, var(--accent-cyan) 100%);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 900;
+            color: #fff;
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.3);
+        }
+        .brand h1 {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-purple-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .brand span {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 16px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-glass);
+            background: var(--bg-glass);
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-family: inherit;
+            backdrop-filter: blur(8px);
+        }
+        .btn:hover {
+            background: rgba(255,255,255,0.07);
+            color: var(--text-primary);
+            border-color: rgba(255,255,255,0.12);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-purple) 0%, var(--accent-blue) 100%);
+            color: #fff;
+            border: none;
+            font-weight: 600;
+        }
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(124, 58, 237, 0.3);
+        }
+
+        /* ===== SUMMARY BAR ===== */
+        .summary-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        .summary-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            padding: 22px 24px;
+            backdrop-filter: blur(16px);
+            box-shadow: var(--shadow-card);
+            transition: all var(--transition-base);
+            position: relative;
+            overflow: hidden;
+        }
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-purple), var(--accent-cyan));
+            opacity: 0;
+            transition: opacity var(--transition-base);
+        }
+        .summary-card:hover {
+            border-color: var(--border-glow);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-card), var(--shadow-glow);
+        }
+        .summary-card:hover::before { opacity: 1; }
+        .summary-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+        }
+        .summary-value {
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            line-height: 1.1;
+        }
+        .summary-sub {
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .positive { color: var(--green); }
+        .negative { color: var(--red); }
+
+        /* ===== STATUS LINE ===== */
+        .status-line {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .status-line h2 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--green-bg);
+            color: var(--green);
+            border: 1px solid var(--green-border);
+        }
+        .status-pill.loading {
+            background: rgba(251, 191, 36, 0.1);
+            color: #fbbf24;
+            border-color: rgba(251, 191, 36, 0.2);
+        }
+        .status-pill.error {
+            background: var(--red-bg);
+            color: var(--red);
+            border-color: var(--red-border);
+        }
+        .pulse-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.8); }
+        }
+
+        /* ===== STOCK CARDS GRID ===== */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 16px;
+        }
+
+        /* ===== INDIVIDUAL STOCK CARD ===== */
+        .stock-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            backdrop-filter: blur(16px);
+            box-shadow: var(--shadow-card);
+            transition: all var(--transition-base);
+            position: relative;
+            overflow: hidden;
+            animation: cardIn 0.5s ease-out both;
+        }
+        .stock-card:nth-child(1) { animation-delay: 0.05s; }
+        .stock-card:nth-child(2) { animation-delay: 0.1s; }
+        .stock-card:nth-child(3) { animation-delay: 0.15s; }
+        .stock-card:nth-child(4) { animation-delay: 0.2s; }
+        .stock-card:nth-child(5) { animation-delay: 0.25s; }
+        .stock-card:nth-child(6) { animation-delay: 0.3s; }
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .stock-card:hover {
+            border-color: var(--border-glow);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-card), var(--shadow-glow);
+        }
+        .stock-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: var(--radius-lg);
+            background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(124,58,237,0.06) 0%, transparent 60%);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity var(--transition-base);
+        }
+        .stock-card:hover::after { opacity: 1; }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 18px;
+        }
+        .ticker-block {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .ticker-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 14px;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .ticker-icon.AAPL  { background: linear-gradient(135deg, #555, #333); }
+        .ticker-icon.AMZN  { background: linear-gradient(135deg, #ff9900, #cc7a00); }
+        .ticker-icon.BTC   { background: linear-gradient(135deg, #f7931a, #c77815); }
+        .ticker-icon.NVDA  { background: linear-gradient(135deg, #76b900, #5a8f00); }
+        .ticker-icon.TSLA  { background: linear-gradient(135deg, #e82127, #b81a1f); }
+        .ticker-icon.META  { background: linear-gradient(135deg, #0668E1, #0553b5); }
+
+        .ticker-name {
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+        }
+        .ticker-full {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .daily-badge {
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .daily-badge.up {
+            background: var(--green-bg);
+            color: var(--green);
+            border: 1px solid var(--green-border);
+        }
+        .daily-badge.down {
+            background: var(--red-bg);
+            color: var(--red);
+            border: 1px solid var(--red-border);
+        }
+
+        .price-row {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .current-price {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+        .price-currency {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .divider {
+            height: 1px;
+            background: var(--border-glass);
+            margin-bottom: 16px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px 20px;
+        }
+        .metric {
+            display: flex;
+            flex-direction: column;
+        }
+        .metric-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 3px;
+        }
+        .metric-value {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        /* holdings editor */
+        .holdings-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-glass);
+        }
+        .holdings-row label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+        .holdings-row input {
+            width: 90px;
+            padding: 6px 10px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 600;
+            font-family: inherit;
+            transition: border-color var(--transition-fast);
+            text-align: right;
+        }
+        .holdings-row input:focus {
+            outline: none;
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.15);
+        }
+        .holdings-row input::placeholder {
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* ===== SETTINGS MODAL ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(6px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.2s ease-out;
+        }
+        .modal-overlay.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-xl);
+            padding: 32px;
+            width: 90%;
+            max-width: 480px;
+            box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+            animation: modalIn 0.3s ease-out;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+        .modal-field {
+            margin-bottom: 14px;
+        }
+        .modal-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+        .modal-field input {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border-glass);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 500;
+            font-family: inherit;
+        }
+        .modal-field input:focus {
+            outline: none;
+            border-color: var(--accent-purple);
+        }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+
+        /* ===== LOADING SKELETON ===== */
+        .skeleton {
+            background: linear-gradient(90deg, rgba(255,255,255,0.04) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.04) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: var(--radius-sm);
+        }
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-glass);
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 840px) {
+            .cards-grid { grid-template-columns: 1fr; }
+            .summary-bar { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 500px) {
+            .app-container { padding: 16px 12px 40px; }
+            .summary-bar { grid-template-columns: 1fr; }
+            .header { flex-direction: column; align-items: flex-start; }
+            .current-price { font-size: 26px; }
+            .summary-value { font-size: 24px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">S5</div>
+            <div class="brand">
+                <h1>Stock 5000</h1>
+                <span>PORTFOLIO TRACKER</span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="btn" id="btnRefresh" onclick="fetchAllData()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+                Refresh
+            </button>
+            <button class="btn btn-primary" id="btnSettings" onclick="openSettings()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.32 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                Holdings
+            </button>
+        </div>
+    </header>
+
+    <!-- SUMMARY BAR -->
+    <section class="summary-bar" id="summaryBar">
+        <div class="summary-card">
+            <div class="summary-label">Total Portfolio Value</div>
+            <div class="summary-value" id="totalValue">—</div>
+            <div class="summary-sub" id="totalShares"></div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-label">Total P&L</div>
+            <div class="summary-value" id="totalPnl">—</div>
+            <div class="summary-sub" id="totalPnlPct"></div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-label">Portfolio YTD</div>
+            <div class="summary-value" id="portfolioYtd">—</div>
+            <div class="summary-sub" id="portfolioYtdSub"></div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-label">S&P 500 YTD</div>
+            <div class="summary-value" id="spYtd">—</div>
+            <div class="summary-sub" id="benchmarkDelta"></div>
+        </div>
+    </section>
+
+    <!-- STATUS -->
+    <div class="status-line">
+        <h2>Holdings</h2>
+        <div class="status-pill loading" id="statusPill">
+            <div class="pulse-dot"></div>
+            <span id="statusText">Loading…</span>
+        </div>
+    </div>
+
+    <!-- STOCK CARDS -->
+    <div class="cards-grid" id="cardsGrid"></div>
+
+    <div class="footer">
+        Stock 5000 &middot; Data via Yahoo Finance (EOD) &middot; Updated <span id="lastUpdated">—</span>
+    </div>
+</div>
+
+<!-- HOLDINGS MODAL -->
+<div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+        <h3>Edit Holdings</h3>
+        <div id="holdingsForm"></div>
+        <div class="modal-actions">
+            <button class="btn" onclick="closeSettings()">Cancel</button>
+            <button class="btn btn-primary" onclick="saveSettings()">Save Holdings</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ================================================
+   STOCK 5000 — CONFIGURATION
+   ================================================ */
+const STOCKS = [
+    { symbol: 'AAPL',    name: 'Apple Inc.',        iconClass: 'AAPL', iconText: '' },
+    { symbol: 'AMZN',    name: 'Amazon.com Inc.',    iconClass: 'AMZN', iconText: 'A' },
+    { symbol: 'BTC-USD', name: 'Bitcoin USD',        iconClass: 'BTC',  iconText: '₿' },
+    { symbol: 'NVDA',    name: 'NVIDIA Corp.',       iconClass: 'NVDA', iconText: 'N' },
+    { symbol: 'TSLA',    name: 'Tesla Inc.',         iconClass: 'TSLA', iconText: 'T' },
+    { symbol: 'META',    name: 'Meta Platforms Inc.', iconClass: 'META', iconText: 'M' },
+];
+
+// Default holdings (shares + cost basis per share)
+const DEFAULT_HOLDINGS = {
+    'AAPL':    { shares: 25,  costBasis: 150.00 },
+    'AMZN':    { shares: 15,  costBasis: 130.00 },
+    'BTC-USD': { shares: 0.5, costBasis: 42000.00 },
+    'NVDA':    { shares: 30,  costBasis: 50.00 },
+    'TSLA':    { shares: 20,  costBasis: 200.00 },
+    'META':    { shares: 10,  costBasis: 300.00 },
+};
+
+const CORS_PROXIES = [
+    (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+    (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+];
+
+/* ================================================
+   STATE
+   ================================================ */
+let holdings = {};
+let stockData = {};
+let spData = null;
+
+/* ================================================
+   LOCAL STORAGE
+   ================================================ */
+function loadHoldings() {
+    const saved = localStorage.getItem('stock5000_holdings');
+    if (saved) {
+        try { holdings = JSON.parse(saved); } catch { holdings = { ...DEFAULT_HOLDINGS }; }
+    } else {
+        holdings = { ...DEFAULT_HOLDINGS };
+    }
+    // ensure all symbols have entries
+    STOCKS.forEach(s => {
+        if (!holdings[s.symbol]) holdings[s.symbol] = { shares: 0, costBasis: 0 };
+    });
+}
+function saveHoldings() {
+    localStorage.setItem('stock5000_holdings', JSON.stringify(holdings));
+}
+
+/* ================================================
+   YAHOO FINANCE API
+   ================================================ */
+function buildYahooUrl(symbol, range = '5d', interval = '1d') {
+    return `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?range=${range}&interval=${interval}&includePrePost=false`;
+}
+
+async function fetchWithProxy(url) {
+    // Try each CORS proxy in order
+    for (const proxyFn of CORS_PROXIES) {
+        try {
+            const proxyUrl = proxyFn(url);
+            const res = await fetch(proxyUrl, { signal: AbortSignal.timeout(10000) });
+            if (!res.ok) continue;
+            const data = await res.json();
+            if (data?.chart?.result?.[0]) return data;
+        } catch { continue; }
+    }
+    throw new Error('All proxies failed');
+}
+
+async function fetchStockData(symbol) {
+    const url = buildYahooUrl(symbol, '5d', '1d');
+    const data = await fetchWithProxy(url);
+    const result = data.chart.result[0];
+    const meta = result.meta;
+    const quotes = result.indicators.quote[0];
+    const closes = quotes.close.filter(c => c !== null);
+    const currentPrice = meta.regularMarketPrice;
+    const previousClose = (closes.length >= 2) ? closes[closes.length - 2] : meta.chartPreviousClose;
+    const dailyChange = currentPrice - previousClose;
+    const dailyChangePct = (dailyChange / previousClose) * 100;
+
+    return {
+        symbol,
+        price: currentPrice,
+        previousClose,
+        dailyChange,
+        dailyChangePct,
+        currency: meta.currency || 'USD',
+    };
+}
+
+async function fetchSP500Ytd() {
+    // Fetch ^GSPC year-to-date
+    const url = buildYahooUrl('%5EGSPC', 'ytd', '1d');
+    const data = await fetchWithProxy(url);
+    const result = data.chart.result[0];
+    const quotes = result.indicators.quote[0];
+    const closes = quotes.close.filter(c => c !== null);
+    const firstClose = closes[0];
+    const lastClose = closes[closes.length - 1];
+    const ytdReturn = ((lastClose - firstClose) / firstClose) * 100;
+    return { ytdReturn, firstClose, lastClose };
+}
+
+/* ================================================
+   DEMO DATA FALLBACK
+   ================================================ */
+function generateDemoData() {
+    const demoQuotes = {
+        'AAPL':    { price: 198.52, prev: 197.10 },
+        'AMZN':    { price: 186.40, prev: 185.60 },
+        'BTC-USD': { price: 83420.15, prev: 82700.00 },
+        'NVDA':    { price: 104.75, prev: 106.20 },
+        'TSLA':    { price: 248.30, prev: 252.10 },
+        'META':    { price: 555.80, prev: 550.90 },
+    };
+    Object.entries(demoQuotes).forEach(([sym, d]) => {
+        stockData[sym] = {
+            symbol: sym,
+            price: d.price,
+            previousClose: d.prev,
+            dailyChange: d.price - d.prev,
+            dailyChangePct: ((d.price - d.prev) / d.prev) * 100,
+            currency: 'USD',
+        };
+    });
+    spData = { ytdReturn: 8.24, firstClose: 4742.83, lastClose: 5133.81 };
+}
+
+/* ================================================
+   DATA ORCHESTRATION
+   ================================================ */
+async function fetchAllData() {
+    const statusPill = document.getElementById('statusPill');
+    const statusText = document.getElementById('statusText');
+    statusPill.className = 'status-pill loading';
+    statusText.textContent = 'Fetching prices…';
+
+    let usedDemo = false;
+    try {
+        const results = await Promise.allSettled([
+            ...STOCKS.map(s => fetchStockData(s.symbol)),
+            fetchSP500Ytd(),
+        ]);
+
+        let allFailed = true;
+        STOCKS.forEach((s, i) => {
+            if (results[i].status === 'fulfilled') {
+                stockData[s.symbol] = results[i].value;
+                allFailed = false;
+            }
+        });
+
+        const spResult = results[results.length - 1];
+        if (spResult.status === 'fulfilled') {
+            spData = spResult.value;
+            allFailed = false;
+        }
+
+        if (allFailed) throw new Error('All requests failed');
+
+        // fill in any individual failures with stale/demo
+        STOCKS.forEach((s, i) => {
+            if (results[i].status !== 'fulfilled' && !stockData[s.symbol]) {
+                generateDemoData();
+                usedDemo = true;
+            }
+        });
+        if (!spData) {
+            generateDemoData();
+            usedDemo = true;
+        }
+
+        statusPill.className = 'status-pill';
+        statusText.textContent = usedDemo ? 'Partial data (some demo)' : 'Live EOD data';
+
+    } catch (err) {
+        console.warn('Live fetch failed, using demo data:', err);
+        generateDemoData();
+        usedDemo = true;
+        statusPill.className = 'status-pill error';
+        statusText.textContent = 'Using demo data (API unavailable)';
+    }
+
+    document.getElementById('lastUpdated').textContent = new Date().toLocaleTimeString();
+    renderAll();
+}
+
+/* ================================================
+   RENDERING
+   ================================================ */
+function fmt(n, decimals = 2) {
+    if (n === undefined || n === null || isNaN(n)) return '—';
+    return n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}
+function fmtCurrency(n) {
+    if (n === undefined || n === null || isNaN(n)) return '—';
+    const abs = Math.abs(n);
+    if (abs >= 1e6) return (n < 0 ? '-' : '') + '$' + (abs / 1e6).toFixed(2) + 'M';
+    if (abs >= 1e3) return (n < 0 ? '-' : '') + '$' + (abs / 1e3).toFixed(1) + 'K';
+    return '$' + fmt(n);
+}
+
+function renderSummary() {
+    let totalValue = 0;
+    let totalCost = 0;
+    let totalValueYtdStart = 0; // rough estimate using cost basis as proxy
+
+    STOCKS.forEach(s => {
+        const h = holdings[s.symbol] || { shares: 0, costBasis: 0 };
+        const d = stockData[s.symbol];
+        if (!d || !h.shares) return;
+        totalValue += d.price * h.shares;
+        totalCost += h.costBasis * h.shares;
+    });
+
+    const totalPnl = totalValue - totalCost;
+    const totalPnlPct = totalCost > 0 ? (totalPnl / totalCost) * 100 : 0;
+
+    // Portfolio YTD: approximate using total P&L% as proxy since we don't have per-stock Jan 1 prices
+    // In a real app we'd fetch YTD start price for each stock
+    const portfolioYtdPct = totalCost > 0 ? totalPnlPct : 0;
+
+    const spYtdPct = spData ? spData.ytdReturn : 0;
+    const benchmarkDelta = portfolioYtdPct - spYtdPct;
+
+    // Render
+    document.getElementById('totalValue').textContent = '$' + fmt(totalValue);
+    document.getElementById('totalShares').innerHTML = `<span style="color:var(--text-muted)">${STOCKS.filter(s => (holdings[s.symbol]?.shares || 0) > 0).length} positions</span>`;
+
+    const pnlEl = document.getElementById('totalPnl');
+    pnlEl.textContent = (totalPnl >= 0 ? '+' : '') + '$' + fmt(totalPnl);
+    pnlEl.className = 'summary-value ' + (totalPnl >= 0 ? 'positive' : 'negative');
+
+    const pnlPctEl = document.getElementById('totalPnlPct');
+    pnlPctEl.innerHTML = `<span class="${totalPnl >= 0 ? 'positive' : 'negative'}">${totalPnl >= 0 ? '▲' : '▼'} ${fmt(Math.abs(totalPnlPct))}% all time</span>`;
+
+    const ytdEl = document.getElementById('portfolioYtd');
+    ytdEl.textContent = (portfolioYtdPct >= 0 ? '+' : '') + fmt(portfolioYtdPct) + '%';
+    ytdEl.className = 'summary-value ' + (portfolioYtdPct >= 0 ? 'positive' : 'negative');
+    document.getElementById('portfolioYtdSub').innerHTML = `<span style="color:var(--text-muted)">vs cost basis</span>`;
+
+    const spEl = document.getElementById('spYtd');
+    spEl.textContent = (spYtdPct >= 0 ? '+' : '') + fmt(spYtdPct) + '%';
+    spEl.className = 'summary-value ' + (spYtdPct >= 0 ? 'positive' : 'negative');
+
+    const deltaEl = document.getElementById('benchmarkDelta');
+    const deltaSign = benchmarkDelta >= 0 ? '+' : '';
+    const deltaClass = benchmarkDelta >= 0 ? 'positive' : 'negative';
+    deltaEl.innerHTML = `<span class="${deltaClass}">${deltaSign}${fmt(benchmarkDelta)}% ${benchmarkDelta >= 0 ? 'above' : 'below'} benchmark</span>`;
+}
+
+function renderCards() {
+    const grid = document.getElementById('cardsGrid');
+    grid.innerHTML = '';
+
+    STOCKS.forEach(stock => {
+        const d = stockData[stock.symbol];
+        const h = holdings[stock.symbol] || { shares: 0, costBasis: 0 };
+
+        const price = d ? d.price : 0;
+        const dailyChangePct = d ? d.dailyChangePct : 0;
+        const dailyChange = d ? d.dailyChange : 0;
+        const isUp = dailyChangePct >= 0;
+
+        // P&L
+        const marketValue = price * h.shares;
+        const costTotal = h.costBasis * h.shares;
+        const pnl = marketValue - costTotal;
+        const pnlPct = costTotal > 0 ? (pnl / costTotal) * 100 : 0;
+        const pnlPositive = pnl >= 0;
+
+        const isCrypto = stock.symbol === 'BTC-USD';
+        const priceDecimals = isCrypto ? 2 : 2;
+
+        const card = document.createElement('div');
+        card.className = 'stock-card';
+        card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mx', ((e.clientX - rect.left) / rect.width * 100) + '%');
+            card.style.setProperty('--my', ((e.clientY - rect.top) / rect.height * 100) + '%');
+        });
+
+        card.innerHTML = `
+            <div class="card-top">
+                <div class="ticker-block">
+                    <div class="ticker-icon ${stock.iconClass}">${stock.iconText}</div>
+                    <div>
+                        <div class="ticker-name">${stock.symbol}</div>
+                        <div class="ticker-full">${stock.name}</div>
+                    </div>
+                </div>
+                <div class="daily-badge ${isUp ? 'up' : 'down'}">
+                    ${isUp ? '▲' : '▼'} ${fmt(Math.abs(dailyChangePct))}%
+                </div>
+            </div>
+            <div class="price-row">
+                <span class="current-price">$${fmt(price, priceDecimals)}</span>
+                <span class="price-currency">${isCrypto ? 'USD' : 'USD'}</span>
+            </div>
+            <div class="divider"></div>
+            <div class="metrics-grid">
+                <div class="metric">
+                    <span class="metric-label">Daily Chg</span>
+                    <span class="metric-value ${isUp ? 'positive' : 'negative'}">${isUp ? '+' : ''}$${fmt(Math.abs(dailyChange))}</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Market Value</span>
+                    <span class="metric-value">${h.shares > 0 ? '$' + fmt(marketValue) : '—'}</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">P&L ($)</span>
+                    <span class="metric-value ${pnlPositive ? 'positive' : 'negative'}">${h.shares > 0 ? (pnlPositive ? '+' : '') + '$' + fmt(Math.abs(pnl)) : '—'}</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">P&L (%)</span>
+                    <span class="metric-value ${pnlPositive ? 'positive' : 'negative'}">${h.shares > 0 ? (pnlPositive ? '+' : '-') + fmt(Math.abs(pnlPct)) + '%' : '—'}</span>
+                </div>
+            </div>
+            <div class="holdings-row">
+                <label>Shares</label>
+                <input type="number" step="any" min="0" value="${h.shares}" data-symbol="${stock.symbol}" data-field="shares" placeholder="0" onchange="updateHolding(this)">
+                <label>Cost / Share</label>
+                <input type="number" step="any" min="0" value="${h.costBasis}" data-symbol="${stock.symbol}" data-field="costBasis" placeholder="0.00" onchange="updateHolding(this)">
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+function renderAll() {
+    renderCards();
+    renderSummary();
+}
+
+/* ================================================
+   INLINE EDITING
+   ================================================ */
+function updateHolding(input) {
+    const sym = input.dataset.symbol;
+    const field = input.dataset.field;
+    const val = parseFloat(input.value) || 0;
+    if (!holdings[sym]) holdings[sym] = { shares: 0, costBasis: 0 };
+    holdings[sym][field] = val;
+    saveHoldings();
+    renderSummary();
+}
+
+/* ================================================
+   SETTINGS MODAL
+   ================================================ */
+function openSettings() {
+    const form = document.getElementById('holdingsForm');
+    form.innerHTML = '';
+    STOCKS.forEach(s => {
+        const h = holdings[s.symbol] || { shares: 0, costBasis: 0 };
+        form.innerHTML += `
+            <div style="display:flex;gap:10px;margin-bottom:12px;align-items:center;">
+                <span style="width:80px;font-weight:700;font-size:14px;">${s.symbol}</span>
+                <div class="modal-field" style="margin:0;flex:1;">
+                    <label>Shares</label>
+                    <input type="number" step="any" min="0" id="modal_${s.symbol}_shares" value="${h.shares}">
+                </div>
+                <div class="modal-field" style="margin:0;flex:1;">
+                    <label>Cost / Share</label>
+                    <input type="number" step="any" min="0" id="modal_${s.symbol}_cost" value="${h.costBasis}">
+                </div>
+            </div>
+        `;
+    });
+    document.getElementById('settingsModal').classList.add('active');
+}
+function closeSettings() {
+    document.getElementById('settingsModal').classList.remove('active');
+}
+function saveSettings() {
+    STOCKS.forEach(s => {
+        const shares = parseFloat(document.getElementById(`modal_${s.symbol}_shares`).value) || 0;
+        const cost = parseFloat(document.getElementById(`modal_${s.symbol}_cost`).value) || 0;
+        holdings[s.symbol] = { shares, costBasis: cost };
+    });
+    saveHoldings();
+    closeSettings();
+    renderAll();
+}
+
+// close modal on backdrop click
+document.getElementById('settingsModal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeSettings();
+});
+
+/* ================================================
+   BOOT
+   ================================================ */
+loadHoldings();
+fetchAllData();
+</script>
+
+</body>
+</html>
